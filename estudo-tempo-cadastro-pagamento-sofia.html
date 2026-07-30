@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Estudo: Tempo Cadastro → Pagamento — Posicionamento Sofia (Jun–Jul 2026)</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: 'Inter', -apple-system, 'Segoe UI', sans-serif; background: #f5f5f5;
+         color: #2d2d2d; line-height: 1.5; }
+  .container { max-width: 1340px; margin: 0 auto; padding: 24px 20px 60px; }
+
+  .header { background: #fff; border-radius: 10px; padding: 28px 36px; margin-bottom: 22px;
+            box-shadow: 0 1px 6px rgba(0,0,0,.05); position: relative; overflow: hidden; }
+  .header::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 4px; background: #EA1D2C; }
+  .header-top { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; flex-wrap: wrap; }
+  .ifood-badge { background: #EA1D2C; color: #fff; font-weight: 800; font-size: 12px; padding: 3px 10px; border-radius: 4px; }
+  .study-label { font-size: 10px; color: #999; text-transform: uppercase; letter-spacing: 1px; font-weight: 700; }
+  .new-badge { background: #166534; color: #fff; font-weight: 800; font-size: 10px; padding: 3px 8px; border-radius: 4px; }
+  .header h1 { font-size: 24px; color: #1a1a1a; margin: 4px 0 2px; }
+  .header .subtitle { font-size: 13px; color: #888; max-width: 900px; }
+  .header .meta-row { display: flex; gap: 24px; margin-top: 14px; font-size: 11px; color: #999; flex-wrap: wrap; }
+  .header .meta-row span strong { color: #666; }
+
+  .metrics-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 22px; }
+  .metric-card { background: #fff; border-radius: 8px; padding: 18px 14px; text-align: center;
+                 box-shadow: 0 1px 4px rgba(0,0,0,.05); }
+  .metric-card .label { font-size: 9px; color: #aaa; text-transform: uppercase; letter-spacing: .5px; font-weight: 700; margin-bottom: 3px; }
+  .metric-card .value { font-size: 26px; font-weight: 800; color: #1a1a1a; }
+  .metric-card .unit { font-size: 11px; color: #999; font-weight: 600; }
+  .metric-card.highlight { border: 2px solid #EA1D2C; background: #fef2f2; }
+  .metric-card.highlight .value { color: #EA1D2C; }
+  .metric-card.green { border: 2px solid #166534; background: #f0fdf4; }
+  .metric-card.green .value { color: #166534; }
+
+  .section { background: #fff; border-radius: 10px; padding: 26px 30px; margin-bottom: 22px;
+             box-shadow: 0 1px 6px rgba(0,0,0,.05); }
+  .section h2 { font-size: 17px; color: #1a1a1a; margin-bottom: 3px; }
+  .section .sec-desc { font-size: 11px; color: #999; margin-bottom: 18px; }
+
+  .grid-2col { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; }
+  .grid-3col { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .chart-box { position: relative; height: 350px; }
+  .chart-box-sm { position: relative; height: 280px; }
+  .chart-box canvas, .chart-box-sm canvas { width: 100% !important; height: 100% !important; }
+
+  .data-table { width: 100%; border-collapse: collapse; font-size: 11px; }
+  .data-table thead th { background: #fafafa; color: #888; font-size: 9px; font-weight: 700;
+                         text-transform: uppercase; letter-spacing: .4px; padding: 9px 10px;
+                         text-align: left; border-bottom: 2px solid #eee; }
+  .data-table tbody td { padding: 8px 10px; border-bottom: 1px solid #f3f3f3; }
+  .data-table tbody tr:hover { background: #fef2f2; }
+  .data-table .num { text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; }
+  .highlight-row { background: #fef2f2 !important; font-weight: 700; }
+  .highlight-row td { color: #991B1B; }
+
+  .badge { display: inline-block; padding: 3px 9px; border-radius: 3px; font-size: 10px; font-weight: 700; white-space: nowrap; }
+  .badge-fast { background: #dcfce7; color: #166534; }
+  .badge-slow { background: #fff7ed; color: #C2410C; }
+  .badge-mid { background: #fef2f2; color: #EA1D2C; }
+  .badge-trial { background: #fef2f2; color: #EA1D2C; }
+  .badge-self { background: #eff6ff; color: #1D4ED8; }
+
+  .insight { background: #fef2f2; border-left: 3px solid #EA1D2C; padding: 12px 16px;
+             border-radius: 0 6px 6px 0; font-size: 12px; color: #991B1B; margin: 14px 0; font-weight: 600; line-height: 1.6; }
+  .insight-info { background: #eff6ff; border-left: 3px solid #1D4ED8; padding: 12px 16px;
+                  border-radius: 0 6px 6px 0; font-size: 12px; color: #1E3A5F; margin: 14px 0; font-weight: 500; line-height: 1.6; }
+  .insight-green { background: #f0fdf4; border-left: 3px solid #166534; padding: 12px 16px;
+                   border-radius: 0 6px 6px 0; font-size: 12px; color: #14532D; margin: 14px 0; font-weight: 500; line-height: 1.6; }
+
+  .outlier-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 10px; }
+  .outlier-card { background: #fafafa; border-radius: 8px; padding: 14px 12px; text-align: center; border: 1px solid #eee; }
+  .outlier-card .scenario { font-size: 10px; color: #999; text-transform: uppercase; letter-spacing: .5px; font-weight: 700; }
+  .outlier-card .n { font-size: 20px; font-weight: 800; color: #1a1a1a; }
+  .outlier-card .time { font-size: 13px; font-weight: 700; color: #EA1D2C; margin-top: 4px; }
+
+  .visao-tabs { display: flex; gap: 4px; margin-bottom: 14px; }
+  .visao-tab { padding: 6px 16px; border-radius: 6px; font-size: 11px; font-weight: 700; cursor: pointer;
+               background: #f3f3f3; color: #888; border: none; transition: all .15s; }
+  .visao-tab.active { background: #EA1D2C; color: #fff; }
+
+  .entry-section { border: 1px solid #eee; border-radius: 10px; padding: 20px 22px; margin-bottom: 18px; }
+  .entry-section h3 { font-size: 15px; margin-bottom: 14px; display: flex; align-items: center; gap: 8px; }
+  .entry-section table { margin-bottom: 8px; }
+
+  .prop-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 20px; }
+  .prop-step { background: #fff; border-radius: 8px; padding: 18px 16px; border: 1px solid #fecaca; text-align: center; }
+  .prop-step .step-num { width: 28px; height: 28px; background: #EA1D2C; color: #fff; border-radius: 50%;
+                          display: inline-flex; align-items: center; justify-content: center;
+                          font-size: 13px; font-weight: 800; margin-bottom: 8px; }
+  .prop-step .step-title { font-size: 13px; font-weight: 700; color: #1a1a1a; margin-bottom: 4px; }
+  .prop-step .step-desc { font-size: 10px; color: #888; line-height: 1.4; }
+  .prop-step .step-time { font-size: 12px; font-weight: 800; color: #EA1D2C; margin-top: 6px; }
+
+  .footer { text-align: right; font-size: 10px; color: #bbb; padding: 0 4px; }
+
+  @media (max-width: 1000px) {
+    .metrics-grid, .outlier-grid { grid-template-columns: repeat(2, 1fr); }
+    .grid-2col, .grid-3col { grid-template-columns: 1fr; }
+    .prop-grid { grid-template-columns: 1fr 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <!-- ═══════════════ HEADER ═══════════════ -->
+  <div class="header">
+    <div class="header-top">
+      <span class="ifood-badge">iFood</span>
+      <span class="study-label">Estudo de Timing — Sofia</span>
+      <span class="new-badge">JUN–JUL 2026</span>
+      <span class="new-badge" style="background:#1D4ED8;">EXCETO COMERCIAL</span>
+    </div>
+    <h1>Quando a Sofia deve atuar? — 3 Visões por Entrypoint</h1>
+    <p class="subtitle">Análise do intervalo entre cadastro e pagamento <strong>excluindo leads comerciais</strong> (source ≠ SF INBOUND).
+    3 visões: Canal de venda (Self vs Sofia), Priorização (P0–P3) e Propensão (Score 400+). Dados de Junho + Julho 2026.</p>
+    <div class="meta-row">
+      <span>📅 Período: <strong>Jun–Jul 2026</strong></span>
+      <span>📊 Entrypoints: <strong>TRIAL (16.019) + PAGAMENTO SELF (3.538)</strong></span>
+      <span>💰 Pagos (não-Comercial): <strong>1.880</strong></span>
+      <span>🏷️ Filtro: <strong>source ≠ SF INBOUND</strong></span>
+      <span>🕐 Extração: <strong>30/Jul/2026</strong></span>
+    </div>
+  </div>
+
+  <!-- ═══════════════ KEY METRICS ═══════════════ -->
+  <div class="metrics-grid">
+    <div class="metric-card">
+      <div class="label">Total Leads (Jun–Jul)</div>
+      <div class="value">19.557</div>
+      <div class="unit">TRIAL 16.019 + SELF 3.538</div>
+    </div>
+    <div class="metric-card green">
+      <div class="label">Tx Conversão Pag. Self</div>
+      <div class="value">20,2%</div>
+      <div class="unit">716 / 3.538 leads</div>
+    </div>
+    <div class="metric-card highlight">
+      <div class="label">Tx Conversão TRIAL</div>
+      <div class="value">10,7%</div>
+      <div class="unit">1.720 / 16.019 leads</div>
+    </div>
+    <div class="metric-card">
+      <div class="label">Mediana Geral (30d)</div>
+      <div class="value">141 min</div>
+      <div class="unit">2,4 horas — 2.399 leads</div>
+    </div>
+  </div>
+
+  <!-- ═══════════════ OUTLIERS ═══════════════ -->
+  <div class="section">
+    <h2>🔬 Validação de Outliers (Jun–Jul 2026)</h2>
+    <p class="sec-desc">Mediana é robusta — varia 36–153 min entre cenários enquanto a média varia 743–3.447 min. Filtro padrão: 30 dias.</p>
+    <div class="outlier-grid">
+      <div class="outlier-card">
+        <div class="scenario">Sem filtro</div>
+        <div class="n">2.414 leads</div>
+        <div class="time">Mediana: 153 min (2,6 h)</div>
+      </div>
+      <div class="outlier-card" style="border:2px solid #EA1D2C; background:#fef2f2;">
+        <div class="scenario">⭐ Tukey</div>
+        <div class="n">1.980 leads</div>
+        <div class="time">Mediana: 36 min (0,6 h)</div>
+      </div>
+      <div class="outlier-card">
+        <div class="scenario">30 dias (padrão)</div>
+        <div class="n">2.399 leads</div>
+        <div class="time">Mediana: 141 min (2,4 h)</div>
+      </div>
+      <div class="outlier-card">
+        <div class="scenario">7 dias</div>
+        <div class="n">2.125 leads</div>
+        <div class="time">Mediana: 54 min (0,9 h)</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════ DISTRIBUIÇÃO GRANULAR ═══════════════ -->
+  <div class="section">
+    <h2>📊 Distribuição Granular por Entrypoint (a cada 5 min na 1ª hora, depois por hora/dia)</h2>
+    <p class="sec-desc">Comparação TRIAL vs PAGAMENTO SELF. Dados de pagos com filtro 30 dias, excluindo Comercial.</p>
+    <div class="grid-2col">
+      <div class="chart-box">
+        <canvas id="chartGranular"></canvas>
+      </div>
+      <div>
+        <table class="data-table" style="font-size:10px;">
+          <thead>
+            <tr><th>Bucket</th><th class="num">TRIAL</th><th class="num">TRIAL %</th><th class="num">TRIAL Ac.</th><th class="num">PAG.SELF</th><th class="num">SELF %</th><th class="num">SELF Ac.</th></tr>
+          </thead>
+          <tbody id="tbodyGranular"></tbody>
+        </table>
+      </div>
+    </div>
+    <div class="insight">
+      🔥 <strong>PAGAMENTO SELF: 55% pagam em ≤30 min, 76,5% em ≤4 horas.</strong> O lead que entra via Pagamento Self é muito mais rápido.<br>
+      🐢 <strong>TRIAL: 34% em ≤30 min, 52% em ≤4 horas.</strong> TRIAL tem cauda muito mais longa (7-14 dias = 10,5% vs 2,3%).
+    </div>
+  </div>
+
+  <!-- ═══════════════ 3 VISÕES ═══════════════ -->
+  <div class="section">
+    <h2>🎯 3 Visões por Entrypoint — Excluindo Comercial (source ≠ SF INBOUND)</h2>
+    <p class="sec-desc">Apenas leads pagos, filtro 30 dias. Visão 1: Canal (Self direto vs Sofia Self) · Visão 2: Priorização (P0–P3) · Visão 3: Score 400+</p>
+
+    <!-- ═══ PAGAMENTO SELF ═══ -->
+    <div class="entry-section" style="border-left: 4px solid #1D4ED8;">
+      <h3><span class="badge badge-self">PAGAMENTO SELF</span> 3.538 leads totais · 716 pagos (20,2%) · 622 não-Comercial</h3>
+
+      <div class="grid-3col">
+        <!-- VISÃO 1: Canal -->
+        <div>
+          <div style="font-size:10px;font-weight:700;color:#999;text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px;">Visão 1 — Canal de Venda</div>
+          <table class="data-table">
+            <thead><tr><th>Canal</th><th class="num">N</th><th class="num">P25</th><th class="num">Mediana</th><th class="num">P75</th></tr></thead>
+            <tbody>
+              <tr class="highlight-row">
+                <td><span class="badge badge-fast">Self (direto)</span></td>
+                <td class="num"><strong>597</strong></td><td class="num">5 min</td><td class="num"><strong>12 min</strong></td><td class="num">77 min</td>
+              </tr>
+              <tr>
+                <td><span class="badge badge-mid">Sofia Self</span></td>
+                <td class="num">25</td><td class="num">247 min</td><td class="num">706 min</td><td class="num">1.413 min</td>
+              </tr>
+            </tbody>
+          </table>
+          <div class="insight-info" style="margin-top:6px; font-size:10px;">
+            💡 Self = <strong>12 min</strong>. O lead de Pagamento Self que paga sozinho é extremamente rápido.
+          </div>
+        </div>
+
+        <!-- VISÃO 2: P's -->
+        <div>
+          <div style="font-size:10px;font-weight:700;color:#999;text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px;">Visão 2 — Priorização (P0–P3)</div>
+          <table class="data-table">
+            <thead><tr><th>P</th><th class="num">N</th><th class="num">Mediana</th><th class="num">P75</th></tr></thead>
+            <tbody>
+              <tr class="highlight-row"><td><strong>P0</strong></td><td class="num">166</td><td class="num"><strong>11 min</strong></td><td class="num">59 min</td></tr>
+              <tr><td><strong>P1</strong></td><td class="num">321</td><td class="num">16 min</td><td class="num">184 min</td></tr>
+              <tr><td><strong>P2</strong></td><td class="num">135</td><td class="num">12 min</td><td class="num">113 min</td></tr>
+            </tbody>
+          </table>
+          <div class="insight-info" style="margin-top:6px; font-size:10px;">
+            💡 Pagamento Self é uniformemente rápido: <strong>todos os P's em 11-16 min</strong>.
+          </div>
+        </div>
+
+        <!-- VISÃO 3: Score 400+ -->
+        <div>
+          <div style="font-size:10px;font-weight:700;color:#999;text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px;">Visão 3 — Score 400+</div>
+          <table class="data-table">
+            <thead><tr><th>Propensão</th><th class="num">N</th><th class="num">Mediana</th><th class="num">P75</th></tr></thead>
+            <tbody>
+              <tr class="highlight-row"><td><strong>Alta</strong></td><td class="num">227</td><td class="num"><strong>10 min</strong></td><td class="num">51 min</td></tr>
+              <tr><td><strong>Baixa</strong></td><td class="num">306</td><td class="num">15 min</td><td class="num">184 min</td></tr>
+              <tr><td><strong>Média</strong></td><td class="num">51</td><td class="num">16 min</td><td class="num">183 min</td></tr>
+              <tr><td><strong>Sem classif.</strong></td><td class="num">38</td><td class="num">22 min</td><td class="num">93 min</td></tr>
+            </tbody>
+          </table>
+          <div class="insight-info" style="margin-top:6px; font-size:10px;">
+            💡 Mesmo Baixa propensão = <strong>15 min</strong>. Score 400 não discrimina tempo no Pagamento Self.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ TRIAL ═══ -->
+    <div class="entry-section" style="border-left: 4px solid #EA1D2C;">
+      <h3><span class="badge badge-trial">TRIAL</span> 16.019 leads totais · 1.720 pagos (10,7%) · 1.258 não-Comercial</h3>
+
+      <div class="grid-3col">
+        <!-- VISÃO 1: Canal -->
+        <div>
+          <div style="font-size:10px;font-weight:700;color:#999;text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px;">Visão 1 — Canal de Venda</div>
+          <table class="data-table">
+            <thead><tr><th>Canal</th><th class="num">N</th><th class="num">P25</th><th class="num">Mediana</th><th class="num">P75</th></tr></thead>
+            <tbody>
+              <tr class="highlight-row">
+                <td><span class="badge badge-fast">Self (direto)</span></td>
+                <td class="num"><strong>1.212</strong></td><td class="num">8 min</td><td class="num"><strong>54 min</strong></td><td class="num">1.326 min</td>
+              </tr>
+              <tr>
+                <td><span class="badge badge-mid">Sofia Self</span></td>
+                <td class="num">46</td><td class="num">180 min</td><td class="num">503 min</td><td class="num">1.088 min</td>
+              </tr>
+            </tbody>
+          </table>
+          <div class="insight" style="margin-top:6px; font-size:10px;">
+            ⚠️ TRIAL Self = <strong>54 min</strong> (4,5× mais lento que Pagamento Self).<br>
+            ⚠️ Sofia Self = <strong>503 min (8,4 h)</strong> — apenas 46 leads.
+          </div>
+        </div>
+
+        <!-- VISÃO 2: P's -->
+        <div>
+          <div style="font-size:10px;font-weight:700;color:#999;text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px;">Visão 2 — Priorização (P0–P3)</div>
+          <table class="data-table">
+            <thead><tr><th>P</th><th class="num">N</th><th class="num">Mediana</th><th class="num">P75</th></tr></thead>
+            <tbody>
+              <tr><td><strong>P0</strong></td><td class="num">250</td><td class="num">87 min</td><td class="num">725 min</td></tr>
+              <tr class="highlight-row"><td><strong>P1</strong></td><td class="num"><strong>602</strong></td><td class="num"><strong>50 min</strong></td><td class="num">1.231 min</td></tr>
+              <tr><td><strong>P2</strong></td><td class="num">402</td><td class="num">85 min</td><td class="num">1.443 min</td></tr>
+              <tr><td><strong>P3</strong></td><td class="num">4</td><td class="num" style="color:#999;">3.712 min</td><td class="num" style="color:#999;">—</td></tr>
+            </tbody>
+          </table>
+          <div class="insight" style="margin-top:6px; font-size:10px;">
+            🎯 <strong>P1 = maior volume (602) e mais rápido (50 min).</strong> P2 = 402 leads, 85 min.<br>
+            ⚠️ P3 = apenas 4 leads, irrelevante estatisticamente.
+          </div>
+        </div>
+
+        <!-- VISÃO 3: Score 400+ -->
+        <div>
+          <div style="font-size:10px;font-weight:700;color:#999;text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px;">Visão 3 — Score 400+</div>
+          <table class="data-table">
+            <thead><tr><th>Propensão</th><th class="num">N</th><th class="num">Mediana</th><th class="num">P75</th></tr></thead>
+            <tbody>
+              <tr class="highlight-row"><td><strong>Baixa</strong></td><td class="num"><strong>604</strong></td><td class="num"><strong>58 min</strong></td><td class="num">1.464 min</td></tr>
+              <tr><td><strong>Alta</strong></td><td class="num">473</td><td class="num">77 min</td><td class="num">1.318 min</td></tr>
+              <tr><td><strong>Média</strong></td><td class="num">88</td><td class="num">131 min</td><td class="num">2.620 min</td></tr>
+              <tr><td><strong>Sem classif.</strong></td><td class="num">93</td><td class="num">39 min</td><td class="num">192 min</td></tr>
+            </tbody>
+          </table>
+          <div class="insight" style="margin-top:6px; font-size:10px;">
+            ⚠️ <strong>Baixa = 604 leads (48%), mediana 58 min.</strong> Score 400 tem baixo poder discriminante para tempo.
+          </div>
+        </div>
+      </div>
+
+      <!-- Comparativo visual TRIAL: P's e Propensão -->
+      <div class="grid-2col" style="margin-top: 18px;">
+        <div class="chart-box-sm"><canvas id="chartTrialP"></canvas></div>
+        <div class="chart-box-sm"><canvas id="chartTrialProp"></canvas></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════ COMPARATIVO: COMERCIAL INCLUDED ═══════════════ -->
+  <div class="section">
+    <h2>📊 Comparativo: Com vs Sem Comercial (TRIAL + Pagamento Self)</h2>
+    <p class="sec-desc">O Comercial (SF INBOUND) distorce a mediana. Comparação lado a lado.</p>
+    <table class="data-table">
+      <thead>
+        <tr><th>Entrypoint</th><th>Canal</th><th class="num">N Leads</th><th class="num">Mediana</th><th class="num">P25</th><th class="num">P75</th><th>Interpretação</th></tr>
+      </thead>
+      <tbody>
+        <tr class="highlight-row"><td><strong>TRIAL</strong></td><td>Self (direto)</td><td class="num">1.212</td><td class="num"><strong>54 min</strong></td><td class="num">8 min</td><td class="num">1.326 min</td><td><span class="badge badge-fast">Rápido</span></td></tr>
+        <tr><td><strong>TRIAL</strong></td><td>Sofia Self</td><td class="num">46</td><td class="num">503 min</td><td class="num">180 min</td><td class="num">1.088 min</td><td><span class="badge badge-mid">8,4 h</span></td></tr>
+        <tr><td><strong>TRIAL</strong></td><td style="color:#999;">Comercial (excluído)</td><td class="num">436</td><td class="num">5.277 min</td><td class="num">1.302 min</td><td class="num">10.737 min</td><td><span class="badge badge-slow">88 h (3,7 dias)</span></td></tr>
+        <tr style="background:#f9f9f9;"><td colspan="7" style="padding:2px;"></td></tr>
+        <tr class="highlight-row"><td><strong>PAG. SELF</strong></td><td>Self (direto)</td><td class="num">597</td><td class="num"><strong>12 min</strong></td><td class="num">5 min</td><td class="num">77 min</td><td><span class="badge badge-fast">Muito rápido</span></td></tr>
+        <tr><td><strong>PAG. SELF</strong></td><td>Sofia Self</td><td class="num">25</td><td class="num">706 min</td><td class="num">247 min</td><td class="num">1.413 min</td><td><span class="badge badge-mid">11,8 h</span></td></tr>
+        <tr><td><strong>PAG. SELF</strong></td><td style="color:#999;">Comercial (excluído)</td><td class="num">89</td><td class="num">3.915 min</td><td class="num">1.560 min</td><td class="num">8.597 min</td><td><span class="badge badge-slow">65 h (2,7 dias)</span></td></tr>
+      </tbody>
+    </table>
+    <div class="insight">
+      📌 <strong>Comercial distorce tudo:</strong> mediana de 3-4 dias. Excluí-lo revela o tempo real de conversão autônoma.<br>
+      📌 <strong>Pagamento Self é 4,5× mais rápido que TRIAL</strong> no canal Self direto (12 min vs 54 min).<br>
+      📌 <strong>Sofia Self ainda é lento (8-12 h)</strong> nos dois entrypoints — oportunidade de melhoria no bot.
+    </div>
+  </div>
+
+  <!-- ═══════════════ PROPOSTA ═══════════════ -->
+  <div class="section" style="background: linear-gradient(135deg, #fef2f2 0%, #fff 100%); border: 2px solid #fecaca;">
+    <h2 style="color:#991B1B;">🤖 Proposta: Timing da Sofia por Entrypoint e Segmento</h2>
+    <p class="sec-desc" style="color:#991B1B;">Baseado nos dados de Jun–Jul 2026, excluindo Comercial.</p>
+
+    <div class="prop-grid">
+      <div class="prop-step">
+        <div class="step-num">1</div>
+        <div class="step-title">Respeitar Pagamento Self</div>
+        <div class="step-desc">55% pagam em ≤30 min. Sofia NÃO deve atuar nesse entrypoint — é canibalização.</div>
+        <div class="step-time">🚫 Não acionar Sofia</div>
+      </div>
+      <div class="prop-step">
+        <div class="step-num">2</div>
+        <div class="step-title">TRIAL: Delay 30 min</div>
+        <div class="step-desc">34% dos TRIAL pagam em ≤30 min sozinhos. Esperar essa janela protege a conversão orgânica.</div>
+        <div class="step-time">⏱️ Aguardar 30 min</div>
+      </div>
+      <div class="prop-step">
+        <div class="step-num">3</div>
+        <div class="step-title">Janela Principal TRIAL</div>
+        <div class="step-desc">30 min–4 h: 52% dos pagantes estão nessa faixa. Aqui a Sofia agrega mais valor.</div>
+        <div class="step-time">🎯 30 min – 4 horas</div>
+      </div>
+      <div class="prop-step">
+        <div class="step-num">4</div>
+        <div class="step-title">Follow-up TRIAL</div>
+        <div class="step-desc">48% ainda não pagaram após 4 h. Segunda onda da Sofia para resgatar.</div>
+        <div class="step-time">🔄 +4 h e +24 h</div>
+      </div>
+    </div>
+
+    <table class="data-table prop-table" style="margin-top:8px;">
+      <thead>
+        <tr><th>Entrypoint</th><th>Volume Total</th><th>Tx Conv.</th><th>Segmento Foco</th><th>Delay Sofia</th><th>Janela</th><th>Follow-up</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><span class="badge badge-self">PAGAMENTO SELF</span></td><td>3.538</td><td>20,2%</td>
+          <td style="color:#999;">Não acionar</td>
+          <td><span class="badge badge-fast">N/A</span></td><td>—</td><td>—</td>
+        </tr>
+        <tr><td><span class="badge badge-trial">TRIAL</span></td><td>16.019</td><td>10,7%</td>
+          <td><strong>P1 (602 leads)</strong></td>
+          <td><span class="badge badge-mid">30 min</span></td><td>30 min – 4 h</td><td>+4 h / +24 h</td>
+        </tr>
+        <tr><td><span class="badge badge-trial">TRIAL</span></td><td>16.019</td><td>10,7%</td>
+          <td><strong>P2 (402 leads)</strong></td>
+          <td><span class="badge badge-mid">30 min</span></td><td>30 min – 4 h</td><td>+4 h / +24 h</td>
+        </tr>
+        <tr><td><span class="badge badge-trial">TRIAL</span></td><td>16.019</td><td>10,7%</td>
+          <td><strong>Baixa Prop. (604 leads)</strong></td>
+          <td><span class="badge badge-mid">30 min</span></td><td>30 min – 4 h</td><td>+4 h / +24 h</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="insight" style="margin-top:16px;">
+      🎯 <strong>Recomendação central:</strong> Sofia focar 100% em <strong>TRIAL</strong>. Pagamento Self já é rápido demais (mediana 12 min) — Sofia só atrapalharia.<br>
+      🎯 Dentro de TRIAL, a janela <strong>30 min – 4 horas</strong> é ideal: protege 34% de conversão orgânica e cobre 52% dos pagantes.<br>
+      📊 <strong>P1 é o sweet spot:</strong> maior volume (602 leads não-Comercial) com menor mediana (50 min). P2 é segunda prioridade (402 leads, 85 min).<br>
+      ⚠️ <strong>Score 400+ tem baixo poder discriminante</strong> para timing no TRIAL (58-131 min entre faixas). Priorizar por P é mais eficaz.
+    </div>
+  </div>
+
+  <!-- ═══════════════ METODOLOGIA ═══════════════ -->
+  <div class="section">
+    <h2>📝 Metodologia</h2>
+    <div class="grid-2col" style="grid-template-columns: 1fr 1fr;">
+      <table class="data-table">
+        <thead><tr><th>Parâmetro</th><th>Valor</th></tr></thead>
+        <tbody>
+          <tr><td>Tabela</td><td><code>main.new_ventures_anotaai_leads.anotaai_leads_analysis</code></td></tr>
+          <tr><td>Período</td><td>Jun–Jul 2026 (last_registration_dt)</td></tr>
+          <tr><td>Entrypoints</td><td>TRIAL (Trial Anota AI) + PAGAMENTO SELF (Pagamento Self)</td></tr>
+          <tr><td>Cadastro</td><td><code>last_registration_datetime</code></td></tr>
+          <tr><td>Pagamento</td><td><code>COALESCE(first_updated_won, sale_won_at)</code></td></tr>
+          <tr><td>Filtro principal</td><td><code>source NOT LIKE '%SF INBOUND%'</code> (exclui Comercial)</td></tr>
+        </tbody>
+      </table>
+      <table class="data-table">
+        <thead><tr><th>Parâmetro</th><th>Valor</th></tr></thead>
+        <tbody>
+          <tr><td>Filtro pago</td><td>sale_status='PAGO' AND sale_source='Anota.ai'</td></tr>
+          <tr><td>Range válido</td><td>0–43.200 min (30 dias)</td></tr>
+          <tr><td>Métrica</td><td>PERCENTILE_CONT(0.50) = Mediana</td></tr>
+          <tr><td>Visão 1</td><td>Canal: Self (source≠SOFIA) vs Sofia Self (source LIKE SOFIA)</td></tr>
+          <tr><td>Visão 2</td><td>Priorização: lead_prioritization → P0/P1/P2/P3</td></tr>
+          <tr><td>Visão 3</td><td>Propensão: faixa_propensao_score_400</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="footer">
+    iFood — Anota.ai — Estudo de Timing Sofia · Jun–Jul 2026 · Excluindo Comercial (source ≠ SF INBOUND) · Dados: Databricks
+  </div>
+
+</div>
+
+<!-- ═══════════════ CHARTS ═══════════════ -->
+<script>
+const RED='#EA1D2C', RED_DK='#991B1B', RED_LT='#FCA5A5', RED_BG='#fef2f2';
+const BLUE='#1D4ED8', BLUE_LT='#BFDBFE', BLUE_BG='#eff6ff';
+const GRY='#f3f3f3', GRY_TX='#888';
+Chart.defaults.font.family="'Inter',-apple-system,'Segoe UI',sans-serif";
+Chart.defaults.font.size=10; Chart.defaults.color='#666';
+
+// ── TABELA GRANULAR DINÂMICA ──
+const granData = {
+  TRIAL: [
+    ['1-5 min',181,10.7,10.7],['6-10 min',202,12.0,22.7],['11-15 min',87,5.2,27.8],['16-20 min',45,2.7,30.5],
+    ['21-25 min',34,2.0,32.5],['26-30 min',23,1.4,33.9],['31-35 min',15,0.9,34.8],['36-40 min',10,0.6,35.3],
+    ['41-45 min',12,0.7,36.1],['46-50 min',12,0.7,36.8],['51-55 min',15,0.9,37.7],['56-60 min',12,0.7,38.4],
+    ['1-2 horas',64,3.8,42.2],['2-3 horas',35,2.1,44.2],['3-4 horas',126,7.5,51.7],['4-6 horas',54,3.2,54.9],
+    ['6-8 horas',12,0.7,55.6],['8-12 horas',35,2.1,57.7],['12-24 horas',104,6.2,63.8],['1-2 dias',90,5.3,69.2],
+    ['2-3 dias',54,3.2,72.4],['3-5 dias',69,4.1,76.4],['5-7 dias',154,9.1,85.6],['7-14 dias',178,10.5,96.1],['14-30 dias',66,3.9,100.0]
+  ],
+  SELF: [
+    ['1-5 min',156,22.0,22.0],['6-10 min',123,17.3,39.3],['11-15 min',51,7.2,46.5],['16-20 min',35,4.9,51.4],
+    ['21-25 min',13,1.8,53.2],['26-30 min',12,1.7,54.9],['31-35 min',10,1.4,56.3],['36-40 min',12,1.7,58.0],
+    ['41-45 min',8,1.1,59.2],['46-50 min',7,1.0,60.1],['51-55 min',5,0.7,60.8],['56-60 min',6,0.8,61.7],
+    ['1-2 horas',32,4.5,66.2],['2-3 horas',6,0.8,67.0],['3-4 horas',67,9.4,76.5],['4-6 horas',14,2.0,78.5],
+    ['6-8 horas',4,0.6,79.0],['8-12 horas',10,1.4,80.4],['12-24 horas',27,3.8,84.2],['1-2 dias',29,4.1,88.3],
+    ['2-3 dias',18,2.5,90.8],['3-5 dias',20,2.8,93.7],['5-7 dias',15,2.1,95.8],['7-14 dias',16,2.3,98.0],['14-30 dias',14,2.0,100.0]
+  ]
+};
+let html='';
+for(let i=0;i<granData.TRIAL.length;i++){
+  const t=granData.TRIAL[i], s=granData.SELF[i];
+  html+=`<tr><td>${t[0]}</td><td class="num">${t[1]}</td><td class="num">${t[2]}%</td><td class="num" style="font-weight:700;">${t[3]}%</td><td class="num">${s[1]}</td><td class="num">${s[2]}%</td><td class="num" style="font-weight:700;">${s[3]}%</td></tr>`;
+}
+document.getElementById('tbodyGranular').innerHTML=html;
+
+// ── GRÁFICO 1: Distribuição Granular ──
+const labels=granData.TRIAL.map(r=>r[0]);
+const trialPct=granData.TRIAL.map(r=>r[2]);
+const selfPct=granData.SELF.map(r=>r[2]);
+const trialAcum=granData.TRIAL.map(r=>r[3]);
+const selfAcum=granData.SELF.map(r=>r[3]);
+
+new Chart(document.getElementById('chartGranular'),{
+  type:'bar',
+  data:{
+    labels,
+    datasets:[{
+      label:'TRIAL %', yAxisID:'y', data:trialPct,
+      backgroundColor:RED_LT, borderColor:'transparent', borderRadius:2, borderSkipped:false, order:2
+    },{
+      label:'PAG. SELF %', yAxisID:'y', data:selfPct,
+      backgroundColor:BLUE_LT, borderColor:'transparent', borderRadius:2, borderSkipped:false, order:2
+    },{
+      label:'TRIAL Acum.', yAxisID:'y1', data:trialAcum, type:'line',
+      borderColor:RED_DK, backgroundColor:'transparent', borderWidth:2, pointRadius:0, tension:0.3, order:1
+    },{
+      label:'PAG. SELF Acum.', yAxisID:'y1', data:selfAcum, type:'line',
+      borderColor:BLUE, backgroundColor:'transparent', borderWidth:2, pointRadius:0, tension:0.3,
+      borderDash:[4,4], order:1
+    }]
+  },
+  options:{
+    responsive:true, maintainAspectRatio:false,
+    interaction:{intersect:false,mode:'index'},
+    plugins:{
+      tooltip:{callbacks:{label:ctx=>ctx.dataset.label+': '+ctx.parsed.y.toFixed(1)+'%'}},
+      legend:{position:'bottom',labels:{usePointStyle:true,padding:16,boxWidth:8,font:{size:9}}}
+    },
+    scales:{
+      x:{grid:{display:false},ticks:{font:{size:7},maxRotation:60,autoSkip:false}},
+      y:{title:{display:true,text:'% Pagos',font:{weight:'bold',size:9}},max:25,ticks:{callback:v=>v+'%',font:{size:8}},grid:{color:'#f5f5f5'}},
+      y1:{position:'right',title:{display:true,text:'% Acum.',font:{weight:'bold',size:9}},max:105,ticks:{callback:v=>v+'%',font:{size:8}},grid:{display:false}}
+    }
+  }
+});
+
+// ── GRÁFICO 2: TRIAL por P's (Visão 2) ──
+new Chart(document.getElementById('chartTrialP'),{
+  type:'bar',
+  data:{
+    labels:['P0','P1','P2','P3'],
+    datasets:[{
+      label:'Mediana (min)', yAxisID:'y',
+      data:[87,50,85,3712],
+      backgroundColor:[RED,RED_LT,RED_BG,'#ddd'],
+      borderColor:[RED_DK,RED,RED_LT,'#ccc'], borderWidth:2, borderRadius:6
+    },{
+      label:'N Leads', yAxisID:'y1', type:'line',
+      data:[250,602,402,4],
+      borderColor:RED_DK, backgroundColor:'transparent', borderWidth:1.5, borderDash:[5,5],
+      pointRadius:5, pointBackgroundColor:'#fff', pointBorderColor:RED_DK
+    }]
+  },
+  options:{
+    responsive:true, maintainAspectRatio:false,
+    plugins:{
+      tooltip:{callbacks:{label:ctx=>ctx.dataset.label==='Mediana (min)'?ctx.parsed.y+' min':ctx.parsed.y+' leads'}},
+      legend:{position:'bottom',labels:{usePointStyle:true,padding:16,boxWidth:8,font:{size:9}}}
+    },
+    scales:{
+      x:{grid:{display:false},title:{display:true,text:'TRIAL — Visão 2: Priorização',font:{weight:'bold',size:10}}},
+      y:{title:{display:true,text:'Mediana (min)',font:{weight:'bold',size:9}},ticks:{callback:v=>v+' min',font:{size:8}},grid:{color:'#f5f5f5'}},
+      y1:{position:'right',title:{display:true,text:'N Leads',font:{weight:'bold',size:9}},ticks:{font:{size:8}},grid:{display:false}}
+    }
+  }
+});
+
+// ── GRÁFICO 3: TRIAL por Propensão (Visão 3) ──
+new Chart(document.getElementById('chartTrialProp'),{
+  type:'bar',
+  data:{
+    labels:['Alta','Média','Baixa','Sem classif.'],
+    datasets:[{
+      label:'Mediana (min)', yAxisID:'y',
+      data:[77,131,58,39],
+      backgroundColor:[RED_LT,RED_BG,RED,RED_BG],
+      borderColor:[RED,RED_DK,RED_DK,'#ddd'], borderWidth:2, borderRadius:6
+    },{
+      label:'N Leads', yAxisID:'y1', type:'line',
+      data:[473,88,604,93],
+      borderColor:RED_DK, backgroundColor:'transparent', borderWidth:1.5, borderDash:[5,5],
+      pointRadius:5, pointBackgroundColor:'#fff', pointBorderColor:RED_DK
+    }]
+  },
+  options:{
+    responsive:true, maintainAspectRatio:false,
+    plugins:{
+      tooltip:{callbacks:{label:ctx=>ctx.dataset.label==='Mediana (min)'?ctx.parsed.y+' min':ctx.parsed.y+' leads'}},
+      legend:{position:'bottom',labels:{usePointStyle:true,padding:16,boxWidth:8,font:{size:9}}}
+    },
+    scales:{
+      x:{grid:{display:false},title:{display:true,text:'TRIAL — Visão 3: Score 400+',font:{weight:'bold',size:10}}},
+      y:{title:{display:true,text:'Mediana (min)',font:{weight:'bold',size:9}},ticks:{callback:v=>v+' min',font:{size:8}},grid:{color:'#f5f5f5'}},
+      y1:{position:'right',title:{display:true,text:'N Leads',font:{weight:'bold',size:9}},ticks:{font:{size:8}},grid:{display:false}}
+    }
+  }
+});
+</script>
+
+</body>
+</html>
